@@ -8,19 +8,23 @@ from PIL import Image
 from tqdm import tqdm
 import numpy as np
 
+
 class Agent(IntEnum):
-    NONE=0
-    RED=1
-    BLUE=2
+    NONE = 0
+    RED = 1
+    BLUE = 2
+
 
 def make_board(rows: int, cols: int):
     cells = rows * cols
     empty_cells_limit = round(cells * 0.1)
     total_agents = (cells - empty_cells_limit) // 2
 
-    agents = ([Agent.NONE] * empty_cells_limit +
-              [Agent.RED] * total_agents +
-              [Agent.BLUE] * total_agents)
+    agents = (
+        [Agent.NONE] * empty_cells_limit
+        + [Agent.RED] * total_agents
+        + [Agent.BLUE] * total_agents
+    )
 
     random.shuffle(agents)
 
@@ -43,7 +47,7 @@ def make_board(rows: int, cols: int):
 
 
 def get_random_agent(board: List[List[Agent]]):
-    while (True):
+    while True:
         random_row = random.randint(0, len(board) - 1)
         random_col = random.randint(0, len(board[0]) - 1)
 
@@ -55,7 +59,7 @@ def get_random_agent(board: List[List[Agent]]):
         return agent, (random_row, random_col)
 
 
-def get_agent_neighbors(board: List[List[Agent]] ,agent_position: Tuple[int, int]):
+def get_agent_neighbors(board: List[List[Agent]], agent_position: Tuple[int, int]):
     row, col = agent_position
     neighbors = []
 
@@ -72,7 +76,7 @@ def get_agent_neighbors(board: List[List[Agent]] ,agent_position: Tuple[int, int
         pass
 
     try:
-        left = board[row][col-1]
+        left = board[row][col - 1]
         neighbors.append(left)
     except IndexError:
         pass
@@ -84,25 +88,25 @@ def get_agent_neighbors(board: List[List[Agent]] ,agent_position: Tuple[int, int
         pass
 
     try:
-        diag_neighbor = board[row-1][col-1]
+        diag_neighbor = board[row - 1][col - 1]
         neighbors.append(diag_neighbor)
     except IndexError:
         pass
 
     try:
-        diag_neighbor = board[row-1][col+1]
+        diag_neighbor = board[row - 1][col + 1]
         neighbors.append(diag_neighbor)
     except IndexError:
         pass
 
     try:
-        diag_neighbor = board[row+1][col-1]
+        diag_neighbor = board[row + 1][col - 1]
         neighbors.append(diag_neighbor)
     except IndexError:
         pass
 
     try:
-        diag_neighbor = board[row+1][col+1]
+        diag_neighbor = board[row + 1][col + 1]
         neighbors.append(diag_neighbor)
     except IndexError:
         pass
@@ -123,15 +127,26 @@ def is_happy(agent: Agent, neighbors: List[Agent]):
 
     return False
 
+
 def find_empty_house(board: List[List[Agent]]):
-    empty_house_positions = [(i, j) for i, row in enumerate(board) for j, agent in enumerate(row) if agent == Agent.NONE]
-    random_empty_house = random.randint(0, len(empty_house_positions)-1)
+    empty_house_positions = [
+        (i, j)
+        for i, row in enumerate(board)
+        for j, agent in enumerate(row)
+        if agent == Agent.NONE
+    ]
+    random_empty_house = random.randint(0, len(empty_house_positions) - 1)
     return empty_house_positions[random_empty_house]
+
 
 def occupy_empty_house(board: List[List[Agent]], agent_position: Tuple[int, int]):
     agent_row, agent_col = agent_position
     empty_house_row, empty_house_col = find_empty_house(board)
-    board[agent_row][agent_col], board[empty_house_row][empty_house_col] = board[empty_house_row][empty_house_col], board[agent_row][agent_col]
+    board[agent_row][agent_col], board[empty_house_row][empty_house_col] = (
+        board[empty_house_row][empty_house_col],
+        board[agent_row][agent_col],
+    )
+
 
 def iteration(board: List[List[Agent]]):
     agent, position = get_random_agent(board)
@@ -139,6 +154,7 @@ def iteration(board: List[List[Agent]]):
 
     if not is_happy(agent, neighbors):
         occupy_empty_house(board, position)
+
 
 def to_color_board(board: List[List[Agent]]):
     red_color = (255, 0, 0)
@@ -148,7 +164,7 @@ def to_color_board(board: List[List[Agent]]):
     color_mapper = {
         Agent.BLUE: blue_color,
         Agent.RED: red_color,
-        Agent.NONE: black_color
+        Agent.NONE: black_color,
     }
 
     color_board = [[color_mapper[agent] for agent in row] for row in board]
@@ -160,6 +176,7 @@ def save_board_image(board: List[List[Agent]], image_name: str):
     image = Image.fromarray(color_board)
     image.save(image_name)
 
+
 def simulate(rows: int = 5, cols: int = 5, iterations: int = 10):
     board = make_board(rows, cols)
 
@@ -169,6 +186,7 @@ def simulate(rows: int = 5, cols: int = 5, iterations: int = 10):
         iteration(board)
 
     save_board_image(board, f"final_{rows}_{cols}_{iterations}_board.png")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
@@ -182,4 +200,6 @@ if __name__ == "__main__":
     cmd_args = parser.parse_args()
 
     random.seed(cmd_args.seed)
-    simulate(rows=int(cmd_args.size), cols=int(cmd_args.size), iterations=int(cmd_args.iter))
+    simulate(
+        rows=int(cmd_args.size), cols=int(cmd_args.size), iterations=int(cmd_args.iter)
+    )
