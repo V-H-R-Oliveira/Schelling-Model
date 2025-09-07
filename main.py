@@ -83,6 +83,30 @@ def get_agent_neighbors(board: List[List[Agent]] ,agent_position: Tuple[int, int
     except IndexError:
         pass
 
+    try:
+        diag_neighbor = board[row-1][col-1]
+        neighbors.append(diag_neighbor)
+    except IndexError:
+        pass
+
+    try:
+        diag_neighbor = board[row-1][col+1]
+        neighbors.append(diag_neighbor)
+    except IndexError:
+        pass
+
+    try:
+        diag_neighbor = board[row+1][col-1]
+        neighbors.append(diag_neighbor)
+    except IndexError:
+        pass
+
+    try:
+        diag_neighbor = board[row+1][col+1]
+        neighbors.append(diag_neighbor)
+    except IndexError:
+        pass
+
     return neighbors
 
 
@@ -93,7 +117,7 @@ def is_happy(agent: Agent, neighbors: List[Agent]):
         if neighbor == agent:
             equal_neighbors += 1
 
-        if equal_neighbors >= 2:
+        if equal_neighbors >= 4:
             return True
 
     return False
