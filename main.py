@@ -18,15 +18,12 @@ def make_board(rows: int, cols: int):
     empty_cells_limit = round(cells * 0.1)
     total_agents = (cells - empty_cells_limit) // 2
 
-    # Create a list of all agents
     agents = ([Agent.NONE] * empty_cells_limit +
               [Agent.RED] * total_agents +
               [Agent.BLUE] * total_agents)
 
-    # Shuffle the agents randomly
     random.shuffle(agents)
 
-    # Fill the board
     board = []
     agent_index = 0
 
