@@ -150,11 +150,11 @@ if __name__ == "__main__":
         description="Schelling city model simulation",
     )
 
-    parser.add_argument("-rows", default=32, help="board rows")
-    parser.add_argument("-cols", default=32, help="board columns")
+    parser.add_argument("-size", default=32, help="board size")
     parser.add_argument("-iter", default=1000, help="number of iterations")
     parser.add_argument("-seed", default=None, help="PRNG seed")
 
     cmd_args = parser.parse_args()
+
     random.seed(cmd_args.seed)
-    simulate(rows=int(cmd_args.rows), cols=int(cmd_args.cols), iterations=int(cmd_args.iter))
+    simulate(rows=int(cmd_args.size), cols=int(cmd_args.size), iterations=int(cmd_args.iter))
