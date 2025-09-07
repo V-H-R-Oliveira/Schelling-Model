@@ -162,12 +162,12 @@ def save_board_image(board: List[List[Agent]], image_name: str):
 def simulate(rows: int = 5, cols: int = 5, iterations: int = 10):
     board = make_board(rows, cols)
 
-    save_board_image(board, f"initial_{rows}_{cols}_board.png")
+    save_board_image(board, f"initial_{rows}_{cols}_{iterations}_board.png")
 
     for _ in tqdm(range(iterations)):
         iteration(board)
 
-    save_board_image(board, f"final_{rows}_{cols}_board.png")
+    save_board_image(board, f"final_{rows}_{cols}_{iterations}_board.png")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
