@@ -112,12 +112,13 @@ def get_agent_neighbors(board: List[List[Agent]] ,agent_position: Tuple[int, int
 
 def is_happy(agent: Agent, neighbors: List[Agent]):
     equal_neighbors = 0
+    equal_neighbors_min_limit = 4
 
     for neighbor in neighbors:
         if neighbor == agent:
             equal_neighbors += 1
 
-        if equal_neighbors >= 4:
+        if equal_neighbors >= equal_neighbors_min_limit:
             return True
 
     return False
