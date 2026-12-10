@@ -4,9 +4,8 @@ import argparse
 from typing import List, Tuple
 from enum import IntEnum
 
-from PIL import Image
-from tqdm import tqdm
 import numpy as np
+import pygame
 
 
 class Agent(IntEnum):
@@ -106,21 +105,59 @@ def to_color_board(board: List[List[Agent]]):
     return np.array(color_board, dtype=np.uint8)
 
 
-def save_board_image(board: List[List[Agent]], image_name: str):
+def draw_board(screen: pygame.Surface, board: List[List[Agent]]):
     color_board = to_color_board(board)
-    image = Image.fromarray(color_board)
-    image.save(image_name)
+    surface = pygame.surfarray.make_surface(np.swapaxes(color_board, 0, 1))
+    scaled = pygame.transform.scale(surface, screen.get_size())
+    screen.blit(scaled, (0, 0))
+    pygame.display.flip()
 
 
-def simulate(rows: int = 5, cols: int = 5, iterations: int = 10):
+def simulate(
+    rows: int = 256,
+    cols: int = 256,
+    iterations: int = 1_500_000,
+    steps_per_frame: int = 15_000,
+    window_size: int = 768,
+):
+    pygame.init()
+    screen = pygame.display.set_mode((window_size, window_size))
+    clock = pygame.time.Clock()
+
     board, empty_cells = make_board(rows, cols)
+    done_steps = 0
+    paused = False
+    running = True
 
-    save_board_image(board, f"initial_{rows}_{cols}_{iterations}_board.png")
+    pygame.display.set_caption(f"Schelling | 0 / {iterations:,}")
+    draw_board(screen, board)
 
-    for _ in tqdm(range(iterations)):
-        iteration(board, empty_cells)
+    while running:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE:
+                    paused = not paused
+                elif event.key == pygame.K_r:
+                    board, empty_cells = make_board(rows, cols)
+                    done_steps = 0
+                    pygame.display.set_caption(
+                        f"Schelling | 0 / {iterations:,}")
+                    draw_board(screen, board)
 
-    save_board_image(board, f"final_{rows}_{cols}_{iterations}_board.png")
+        if not paused and done_steps < iterations:
+            batch = min(steps_per_frame, iterations - done_steps)
+            for _ in range(batch):
+                iteration(board, empty_cells)
+            done_steps += batch
+            pygame.display.set_caption(
+                f"Schelling | {done_steps:,} / {iterations:,}")
+            draw_board(screen, board)
+
+        clock.tick(60)
+
+    pygame.quit()
 
 
 if __name__ == "__main__":
@@ -128,13 +165,22 @@ if __name__ == "__main__":
         description="Schelling city model simulation",
     )
 
-    parser.add_argument("-size", default=32, help="board size")
-    parser.add_argument("-iter", default=1000, help="number of iterations")
-    parser.add_argument("-seed", default=None, help="PRNG seed")
+    parser.add_argument("-size", type=int, default=128, help="board size")
+    parser.add_argument("-iter", type=int, default=1_500_000,
+                        help="number of iterations")
+    parser.add_argument("-batch", type=int, default=15_000,
+                        help="steps per frame")
+    parser.add_argument("-window", type=int, default=768,
+                        help="window size in pixels")
+    parser.add_argument("-seed", type=int, default=None, help="PRNG seed")
 
     cmd_args = parser.parse_args()
 
     random.seed(cmd_args.seed)
     simulate(
-        rows=int(cmd_args.size), cols=int(cmd_args.size), iterations=int(cmd_args.iter)
+        rows=cmd_args.size,
+        cols=cmd_args.size,
+        iterations=cmd_args.iter,
+        steps_per_frame=cmd_args.batch,
+        window_size=cmd_args.window,
     )

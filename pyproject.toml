@@ -3,8 +3,6 @@ name = "schelling-model"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
-    "colorama==0.4.6",
     "numpy==2.3.2",
-    "pillow==11.3.0",
-    "tqdm==4.67.1",
+    "pygame-ce>=2.5.8",
 ]
